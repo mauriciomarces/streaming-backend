@@ -54,6 +54,8 @@ class CatalogService
             'poster_inicial'        => $data['poster_inicial']  ?? '',
             'descripcion'           => $data['descripcion']     ?? '',
             'temporadas'            => $data['temporadas']      ?? null,
+            'imagen_url'            => $data['imagen_url']      ?? '',
+            'trailer_url'           => $data['trailer_url']     ?? '',
         ];
     }
 }

@@ -12,6 +12,8 @@ const ContentSchema = new mongoose.Schema(
     duracion:            { type: String, default: "" },       // texto legible "2h 10m" / "4 temporadas"
     poster_color:        { type: String, default: "#1a1a2e" },// color de fondo del poster generado
     poster_inicial:      { type: String, default: "" },       // 1-2 letras para el icono del poster
+    imagen_url:          { type: String, default: "" },       // poster real de la película
+    trailer_url:         { type: String, default: "" },        // url del trailer o video real
     calificacion:        { type: Number, default: 7.0 },      // 0-10
     temporadas:          { type: Number, default: null },      // solo series
   },

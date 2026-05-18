@@ -4,39 +4,36 @@ echo "🎬 StreamFlix - Setup Rápido"
 echo "================================"
 
 echo "📦 Iniciando servicios con Docker..."
-docker-compose up -d
+docker-compose up -d --build
 
-echo "⏳ Esperando que MongoDB se inicie..."
-sleep 3
+echo "⏳ Esperando que MongoDB e Interaction Laravel se inicien..."
+sleep 5
 
 echo "📚 Configurando Laravel..."
-cd interaction-laravel
-
-if [ ! -f ".env" ]; then
+if [ ! -f "interaction-laravel/.env" ]; then
     echo "📋 Copiando .env.example a .env..."
-    cp .env.example .env
+    cp interaction-laravel/.env.example interaction-laravel/.env
 fi
 
 echo "🔑 Generando clave de aplicación..."
-php artisan key:generate --force
+docker-compose exec -T interaction-laravel php artisan key:generate --force
 
 echo "🔄 Ejecutando migraciones..."
-php artisan migrate --force
+docker-compose exec -T interaction-laravel php artisan migrate --force
 
 echo "🌱 Poblando historial con datos..."
-php artisan seed:historial
+docker-compose exec -T interaction-laravel php artisan seed:historial
 
-cd ..
-
-echo "📡 Sincronizando catálogo con MongoDB..."
-curl http://localhost:3001/seed
+echo "📡 Sincronizando catálogo con MongoDB y TMDB (Pósters y Tráilers Reales)..."
+curl -s http://localhost:3001/seed
 
 echo ""
 echo "✅ ¡Setup completado!"
 echo ""
 echo "🌐 Accede a:"
 echo "   Dashboard: http://localhost:8000"
-echo "   Catálogo: http://localhost:3001/contenido"
+echo "   Catálogo (EJS con Trailers Embeds): http://localhost:3001/contenido"
+echo "   Catálogo (React): http://localhost:5173/catalog"
 echo "   Historial Usuario 1: http://localhost:8000/api/historial/usuario/1/ui"
 echo ""
 echo "📖 Para más información, ver INSTRUCCIONES.md"
