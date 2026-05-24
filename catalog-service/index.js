@@ -836,6 +836,23 @@ app.delete('/contenido/:id', async (req, res) => {
   res.json({ ok: true })
 })
 
+app.get('/api/stream/:id', (req, res) => {
+  res.json({
+    url: 'https://www.w3schools.com/html/mov_bbb.mp4',
+    title: 'Video de prueba',
+    id: req.params.id
+  });
+})
+
+// ─── ENDPOINT DE STREAMING DE VIDEO DE PRUEBA ────────────────────────────────
+app.get('/api/stream/:id', (req, res) => {
+  res.json({
+    url: 'https://www.w3schools.com/html/mov_bbb.mp4',
+    title: 'Video de prueba',
+    id: req.params.id
+  });
+});
+
 // ─── ARRANQUE ────────────────────────────────────────────────────────────────
 app.listen(3001, '0.0.0.0', () => {
   console.log('Catalog service on port 3001');
