@@ -836,22 +836,130 @@ app.delete('/contenido/:id', async (req, res) => {
   res.json({ ok: true })
 })
 
-app.get('/api/stream/:id', (req, res) => {
-  res.json({
-    url: 'https://www.w3schools.com/html/mov_bbb.mp4',
-    title: 'Video de prueba',
-    id: req.params.id
-  });
-})
-
-// ─── ENDPOINT DE STREAMING DE VIDEO DE PRUEBA ────────────────────────────────
-app.get('/api/stream/:id', (req, res) => {
-  res.json({
-    url: 'https://www.w3schools.com/html/mov_bbb.mp4',
-    title: 'Video de prueba',
-    id: req.params.id
-  });
+app.get('/api/stream/:id', async (req, res) => {
+  try {
+    const contenido = await Contenido.findById(req.params.id);
+    if (!contenido) {
+      return res.status(404).json({ error: 'Contenido no encontrado' });
+    }
+    res.json({
+      url: 'https://www.w3schools.com/html/mov_bbb.mp4',
+      title: contenido.titulo || 'Video de prueba',
+      id: req.params.id,
+      contenido: contenido
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
+
+// ─── ENDPOINTS DE ADMINISTRACIÓN ─────────────────────────────────────────────
+// GET /admin/content - Listar TODO el contenido (para admin)
+app.get('/admin/content', async (req, res) => {
+  try {
+    const contenidos = await Contenido.find();
+    res.json({
+      total: contenidos.length,
+      contenidos: contenidos
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /admin/content - Crear nuevo contenido
+app.post('/admin/content', async (req, res) => {
+  try {
+    const { titulo, tipo, anio, generos, clasificacion, duracion_segundos, duracion, poster_color, poster_inicial, calificacion, descripcion, temporadas, url } = req.body;
+
+    // Validar campos requeridos
+    if (!titulo || !tipo) {
+      return res.status(400).json({ error: 'titulo y tipo son requeridos' });
+    }
+
+    const nuevoContenido = {
+      titulo,
+      tipo,
+      anio: anio || new Date().getFullYear(),
+      generos: generos || [],
+      clasificacion: clasificacion || 'PG',
+      duracion_segundos: duracion_segundos || 3600,
+      duracion: duracion || '1h 0m',
+      poster_color: poster_color || '#000000',
+      poster_inicial: poster_inicial || titulo.charAt(0),
+      calificacion: calificacion || 0,
+      descripcion: descripcion || '',
+      url: url || 'https://www.w3schools.com/html/mov_bbb.mp4'
+    };
+
+    if (tipo === 'serie' && temporadas) {
+      nuevoContenido.temporadas = temporadas;
+    }
+
+    const doc = await Contenido.create(nuevoContenido);
+    res.status(201).json({
+      mensaje: 'Contenido creado exitosamente',
+      contenido: doc
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PUT /admin/content/:id - Actualizar contenido
+app.put('/admin/content/:id', async (req, res) => {
+  try {
+    const { titulo, tipo, anio, generos, clasificacion, duracion_segundos, duracion, poster_color, poster_inicial, calificacion, descripcion, temporadas, url } = req.body;
+
+    // Construir objeto de actualización solo con campos válidos
+    const actualizacion = {};
+    if (titulo !== undefined) actualizacion.titulo = titulo;
+    if (tipo !== undefined) actualizacion.tipo = tipo;
+    if (anio !== undefined) actualizacion.anio = anio;
+    if (generos !== undefined) actualizacion.generos = generos;
+    if (clasificacion !== undefined) actualizacion.clasificacion = clasificacion;
+    if (duracion_segundos !== undefined) actualizacion.duracion_segundos = duracion_segundos;
+    if (duracion !== undefined) actualizacion.duracion = duracion;
+    if (poster_color !== undefined) actualizacion.poster_color = poster_color;
+    if (poster_inicial !== undefined) actualizacion.poster_inicial = poster_inicial;
+    if (calificacion !== undefined) actualizacion.calificacion = calificacion;
+    if (descripcion !== undefined) actualizacion.descripcion = descripcion;
+    if (temporadas !== undefined) actualizacion.temporadas = temporadas;
+    if (url !== undefined) actualizacion.url = url;
+
+    const doc = await Contenido.findByIdAndUpdate(req.params.id, actualizacion, { new: true });
+    if (!doc) {
+      return res.status(404).json({ error: 'Contenido no encontrado' });
+    }
+
+    res.json({
+      mensaje: 'Contenido actualizado exitosamente',
+      contenido: doc
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE /admin/content/:id - Eliminar contenido
+app.delete('/admin/content/:id', async (req, res) => {
+  try {
+    const doc = await Contenido.findByIdAndDelete(req.params.id);
+    if (!doc) {
+      return res.status(404).json({ error: 'Contenido no encontrado' });
+    }
+
+    res.json({
+      mensaje: 'Contenido eliminado exitosamente',
+      id: req.params.id,
+      contenidoEliminado: doc
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ─── ENDPOINT DE STREAMING DE VIDEO ────────────────────────────────────────────
 
 // ─── ARRANQUE ────────────────────────────────────────────────────────────────
 app.listen(3001, '0.0.0.0', () => {

@@ -26,6 +26,17 @@ services:
     environment:
     - MONGO_URI=mongodb://mongodb:27017/ContenidoDB
 
+  watch-later-service:
+    build: ../locotos-watch-later-service
+    ports:
+      - "3011:3011"
+    depends_on:
+      - mongodb
+    environment:
+      - PORT=3011
+      - MONGO_URI=mongodb://mongodb:27017/
+      - MONGO_DB_NAME=StreamingDB_Interaction
+
   interaction-laravel:
     build: ./interaction-laravel
     ports:
