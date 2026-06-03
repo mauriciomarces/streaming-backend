@@ -962,6 +962,7 @@ app.delete('/admin/content/:id', async (req, res) => {
 // ─── ENDPOINT DE STREAMING DE VIDEO ────────────────────────────────────────────
 
 // ─── ARRANQUE ────────────────────────────────────────────────────────────────
-app.listen(3001, '0.0.0.0', () => {
-  console.log('Catalog service on port 3001');
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Catalog service on port ${PORT}`);
 });
